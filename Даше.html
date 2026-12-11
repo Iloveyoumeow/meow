@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Важный вопрос 💌</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #fff0f6;
+      padding: 16px;
+      box-sizing: border-box;
+      transition: background 0.5s ease;
+    }
+    .card {
+      background: white;
+      padding: 28px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+    }
+    .card img {
+      max-width: 100%;
+      max-height: 240px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 18px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      color: #1f2937;
+      font-size: 21px;
+      line-height: 1.3;
+    }
+    p {
+      margin: 0 0 22px;
+      color: #4b5563;
+      font-size: 16px;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+    .buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .buttons.row {
+      flex-direction: row;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    .btn-yes {
+      background: #ec4899;
+      color: white;
+    }
+    .btn-yes:hover {
+      background: #db2777;
+    }
+    .btn-no {
+      background: #e5e7eb;
+      color: #374151;
+    }
+    .btn-no:hover {
+      background: #d1d5db;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <img id="image" src="" alt="" style="display:none;">
+  <h2 id="title"></h2>
+  <p id="text"></p>
+  <div class="buttons" id="buttons"></div>
+</div>
+
+<script>
+  // === 1. ПЕРВЫЙ ЭКРАН («ДА» ИЛИ «НЕТ») ===
+  const mainScreen = {
+    title: "Привет, у меня есть что тебе сказать ✨",
+    text: "Хочешь узнать что?",
+    image: "start.jpg",
+    bgColor: "#fff0f6", // Нежно-розовый
+    yesButton: "Да! ❤️",
+    noButton: "Нет",
+    nextAfterYes: "step1"
+  };
+
+  // === 2. ЭКРАНЫ «РУГАНИ», КОГДА НАЖАЛИ «НЕТ» ===
+  const noScreens = [
+    {
+      title: "Не угадала)",
+      text: "Давай попробуем ещё раз!",
+      image: "angry1.jpg",
+      bgColor: "#fef2f2", // Светло-красный
+      backButton: "Вернуться и подумать"
+    },
+    {
+      title: "Неправильный ответ",
+      text: "Система не принимает такой вариант. Подумай хорошенько!",
+      image: "angry2.jpg",
+      bgColor: "#fee2e2", // Насыщенный светло-красный
+      backButton: "Ладно, давай ещё раз 🔄"
+    },
+    {
+      title: "Ну всё, я обиделась(",
+      text: "Кнопка «Нет» сломалась. Остался только правильный выбор!",
+      image: "angry3.jpg",
+      bgColor: "#fecaca", // Яркий розовато-красный
+      backButton: "Исправиться"
+    }
+  ];
+
+  // === 3. СВОБОДНЫЕ СТРАНИЦЫ ПОСЛЕ ОТВЕТА «ДА» ===
+  const storyScreens = {
+    // Страница 1 после «Да»
+    step1: {
+      title: "Отлично)",
+      text: "О чем хочешь узнать сначала?",
+      image: "choice1.jpg",
+      bgColor: "#f3e8ff", // Нежно-лавандовый
+      options: [
+        { label: "Как я поняла, что люблю тебя", next: "lv1_love" },
+        { label: "С чем ты у меня ассоциируешься", next: "lv2_as" }
+      ]
+    },
+
+    // Ветка А
+    lv1_love: {
+      title: "Как я поняла, что люблю тебя ❤️",
+      text: "Ты сразу показалась мне приятным человеком, с которым я хотела бы общаться, просто мне казалось, что тебе будет неинтересно со мной и все такое. С каждым днем я все больше понимала, что хочу быть с тобой. Я знала, что это невозможно и не стала даже пытаться. За два дня до твоего отъезда я поняла, что буду дурой, если даже не попытаюсь. Я знала, что могу быть для тебя и просто подругой, но мне хотелось именно любить тебя.\n\nКак-то так) Следующие выборы:",
+      image: "coffee.jpg",
+      bgColor: "#ffe4e6", // Тёплый персиково-розовый
+      options: [
+        { label: "Что я думаю по поводу негативных ситуаций", next: "lv3" },
+        { label: "Что мне в тебе нравится", next: "lv4_sweet" }
+      ]
+    },
+
+    // Продолжение ветки А — про негативные ситуации
+    lv3: {
+      title: "Про сложные моменты",
+      text: "Сложности возникают и это нормально, знай: что бы ни случилось — я буду рядом, делись со мной всем, что тебя тревожит и/или ты не знаешь, что делать, я не могу обещать, что решу все проблемы, но обещаю быть рядом и делать всё возможное, чтобы тебе было проще со всем справиться",
+      image: "",
+      bgColor: "#e0f2fe", // Спокойный небесно-голубой
+      options: [
+        { label: "Узнать, что мне в тебе нравится", next: "lv4_sweet" },
+        { label: "Дальше ✨", next: "final_screen" }
+      ]
+    },
+
+    // Продолжение ветки А — что нравится
+    lv4_sweet: {
+      title: "Ты",
+      text: "А если серьезно, то мне нравится твой характер, твоя манера общения и поведения, твое отношение к любви, а еще мне нравится твой голос, твои глаза и твой запах (как бы странно это не звучало, я еще в Сухаревке поймала себя на том, что мне так нравится твой собственный запах, без всякого парфюма).",
+      image: "kartinka.jpg",
+      bgColor: "#fef3c7", // Уютный кремовый
+      options: [
+        { label: "Дальше", next: "final_screen" }
+      ]
+    },
+
+    // Ветка Б — ассоциации
+    lv2_as: {
+      title: "С чем ты у меня ассоциируешься 🌹",
+      text: "С комфортом, спокойной музыкой, легкостью и добротой, желанием доверять, со вкусным запахом и красивым горением свечей, с бело-синими розами.\n\nМяу мяу, идем дальше:",
+      image: "park.jpg",
+      bgColor: "#dbeafe", // Нежно-синий (в тон бело-синим розам)
+      options: [
+        { label: "Мои любимые воспоминания, связанные с тобой (На данный момент ахах)", next: "lv5" },
+        { label: "Дальше", next: "final_screen" }
+      ]
+    },
+
+    // Продолжение ветки Б — воспоминания
+    lv5: {
+      title: "Я ценю каждую секунду с тобой, но эти воспоминания и моменты люблю особенно",
+      text: "Когда я лежала рядом с тобой и ты рассказывала о себе в Сухаревке, когда мы смотрели смешариков, когда ты мило меня называешь, а еще каждый раз, когда вижу тебя и твою улыбку)",
+      image: "",
+      bgColor: "#dcfce7", // Нежно-мятный
+      options: [
+        { label: "А как я поняла, что люблю тебя?", next: "lv1_love" },
+        { label: "К финалу 💖", next: "final_screen" }
+      ]
+    },
+
+    // Финальная страница
+    final_screen: {
+      title: "Вот и все, спасибо за внимание 💖",
+      text: "Люблю тебя, Даш, очень сильно, и хочу верить, что у нас все действительно получится и что со временем трудности будут уходить",
+      image: "happy.jpg",
+      bgColor: "#fce7f3", // Праздничный розовый
+      options: [
+        { label: "Пройти ещё раз 🔄", next: "RESTART" }
+      ]
+    }
+  };
+
+  // === НИЖЕ НИЧЕГО МЕНЯТЬ НЕ НУЖНО ===
+  let noCount = 0;
+
+  function showScreen(title, text, image, buttons, isRow = false, bgColor = "#fff0f6") {
+    document.body.style.background = bgColor;
+    document.getElementById("title").textContent = title;
+    document.getElementById("text").textContent = text;
+
+    const img = document.getElementById("image");
+    if (image) {
+      img.src = image;
+      img.style.display = "block";
+    } else {
+      img.style.display = "none";
+    }
+
+    const container = document.getElementById("buttons");
+    container.innerHTML = "";
+    container.className = isRow ? "buttons row" : "buttons";
+
+    buttons.forEach(b => {
+      const btn = document.createElement("button");
+      btn.textContent = b.label;
+      btn.className = b.style || "btn-yes";
+      btn.onclick = b.action;
+      container.appendChild(btn);
+    });
+  }
+
+  function renderMain() {
+    showScreen(
+      mainScreen.title,
+      mainScreen.text,
+      mainScreen.image,
+      [
+        { label: mainScreen.yesButton, style: "btn-yes", action: () => renderStory(mainScreen.nextAfterYes) },
+        { label: mainScreen.noButton, style: "btn-no", action: renderNo }
+      ],
+      true,
+      mainScreen.bgColor
+    );
+  }
+
+  function renderNo() {
+    const index = Math.min(noCount, noScreens.length - 1);
+    const currentNo = noScreens[index];
+    noCount++;
+
+    showScreen(
+      currentNo.title,
+      currentNo.text,
+      currentNo.image,
+      [{ label: currentNo.backButton, style: "btn-yes", action: renderMain }],
+      true,
+      currentNo.bgColor
+    );
+  }
+
+  function renderStory(screenId) {
+    if (screenId === "RESTART") {
+      renderMain();
+      return;
+    }
+
+    const screen = storyScreens[screenId];
+    const buttons = screen.options.map(opt => ({
+      label: opt.label,
+      style: "btn-yes",
+      action: () => renderStory(opt.next)
+    }));
+
+    showScreen(screen.title, screen.text, screen.image, buttons, false, screen.bgColor);
+  }
+
+  renderMain();
+</script>
+
+</body>
+</html>
